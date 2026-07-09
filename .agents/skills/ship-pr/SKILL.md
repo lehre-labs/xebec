@@ -126,3 +126,8 @@ Branch, PR URL, CI status, and whether auto-merge is armed.
 - History rewriting -- rebase, branch rename, force-push. Excluded by design; to catch a branch up to its base, merge the base in (normal push).
 - Issue creation and triage. Pass `--issue <N>` to link an existing one; use `/write-prd` to file a fresh ticket first.
 - Blocking review loops. Use `gh pr checks <N> --watch` if you want to wait on CI.
+
+## Related skills
+
+- `/deslopify` — clean up AI slop from the branch diff before running CI
+- `/local-ci` — run the full CI pipeline locally when Actions is unavailable

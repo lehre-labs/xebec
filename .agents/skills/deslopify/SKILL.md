@@ -43,3 +43,8 @@ Feature Envy, Data Clumps, Repeated Switches, Shotgun Surgery, Divergent Change,
 - Keep behavior unchanged unless fixing a clear bug.
 - Prefer minimal, focused edits over broad rewrites.
 - Keep the final summary concise (1-3 sentences).
+
+## Related skills
+
+- `/local-ci` — run the full CI pipeline locally after deslopifying
+- `/thermo-nuclear-code-quality-review` — deep maintainability audit for complex smells
