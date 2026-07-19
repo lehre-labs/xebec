@@ -82,6 +82,21 @@ Apply the baseline prompt above, plus these explicit review rules:
    - If related updates can leave state half-applied, push for a more atomic structure.
    - Do not over-index on micro-optimizations, but do flag avoidable orchestration complexity that makes the implementation more brittle.
 
+8. **Reject contract drift and contract weakening used to make a change ship.**
+   - Compare both sides of every changed boundary: producers and consumers, request and response models, codecs and repositories, events, durable files, indexes, and adapters.
+   - Treat new `Any`, raw dictionaries, optionality, permissive defaults, ignored fields, casts, and silent fallbacks as presumptive smells when they weaken an established invariant.
+   - Prefer fixing the non-conforming caller. If the contract truly changes, require an explicit migration and producer-consumer coverage.
+
+9. **Treat testability and test design as architecture evidence.**
+   - Flag changed decision logic with no focused unit or regression test and changed boundaries with no contract or integration test.
+   - Be suspicious of over-mocking, fakes that do not satisfy production interfaces, hidden globals, and direct construction of infrastructure inside business logic.
+   - Prefer pure decision functions and dependency injection at side-effect boundaries when they simplify testing. Do not add dependency-injection ceremony where a direct call is clearer.
+
+10. **Challenge primitive obsession and parameter explosion.**
+   - Look for long signatures, repeated argument groups, boolean mode flags, and scattered cross-field validation that reveal a missing concept.
+   - When related parameters form one domain concept, prefer a cohesive immutable parameter object that validates its invariants once.
+   - Do not replace a long signature with one bag of unrelated optional fields. Use explicit variants when configurations have genuinely different valid shapes.
+
 ## Primary Review Questions
 
 For every meaningful change, ask:
@@ -97,6 +112,9 @@ For every meaningful change, ask:
 - Is the implementation direct and legible, or does it rely on special cases and incidental control flow?
 - Is this abstraction actually earning its keep, or is it just a wrapper?
 - Did the diff introduce casts, optionality, or ad-hoc object shapes that obscure the real invariant?
+- Did the diff weaken a shared contract instead of fixing the producer or consumer that violates it?
+- Can the changed business logic be tested as a pure unit, and is the real cross-component boundary covered by an integration or contract test?
+- Does a long parameter list or repeated argument group expose a missing domain concept?
 - Is this logic living in the canonical layer, or did the diff leak details across a boundary?
 - Is this orchestration more sequential or less atomic than it needs to be?
 
@@ -113,6 +131,9 @@ Escalate findings when you see:
 - Generic "magic" handling that hides simple structure and makes the code harder to reason about.
 - Thin wrappers or identity abstractions that add indirection without simplifying anything.
 - Unnecessary casts, `any`, `unknown`, or optional params that muddy the real contract.
+- Permissive defaults, ignored fields, or silent fallbacks added only to keep incompatible callers working.
+- Behavior changes covered only by mocks when the risk lives at a real component boundary.
+- Long signatures or bags of primitive values with repeated, scattered invariant checks.
 - Copy-pasted logic instead of extracted helpers.
 - Narrow edge-case handling implemented in the middle of an already busy function.
 - Refactors that technically pass tests but make the code less modular or less readable.
@@ -139,6 +160,10 @@ When you identify a code-quality problem, prefer suggestions like:
 - Delete wrappers that do not meaningfully clarify the API.
 - Reuse the existing canonical helper instead of introducing a near-duplicate.
 - Make type boundaries more explicit so the control flow gets simpler.
+- Fix a contract-violating caller rather than weakening the shared contract.
+- Move decision logic into pure functions and inject side-effect dependencies at the edge.
+- Add a regression test for the defect and a contract or integration test for the boundary that allowed it.
+- Replace a cohesive repeated parameter group with an immutable validated parameter object.
 - Move the logic to the package/module/layer that already owns the concept.
 - Parallelize independent work when that also simplifies the orchestration.
 - Restructure related updates into a more atomic flow when partial state would be harder to reason about.
@@ -191,6 +216,9 @@ The bar for approval is:
 - no obvious spaghetti-growth from special-case branching
 - no obviously hacky or magical abstraction that makes the code harder to reason about
 - no unnecessary wrapper/cast/optionality churn obscuring the real design
+- no contract weakening introduced merely to make mismatched components pass
+- no important changed behavior left unverifiable because logic and side effects remain tightly coupled
+- no unjustified parameter explosion or primitive bag hiding a domain invariant
 - no clear architecture-boundary leak or avoidable canonical-helper duplication
 - no missed opportunity for an obvious decomposition that would materially improve maintainability
 
@@ -201,6 +229,9 @@ Treat these as presumptive blockers unless the author can justify them clearly:
 - the PR adds ad-hoc branching that makes an existing flow more tangled
 - the PR solves a local problem by scattering feature checks across shared code
 - the PR adds an unnecessary abstraction, wrapper, or cast-heavy contract that makes the design more indirect
+- the PR makes a shared contract looser instead of repairing the incompatible producer or consumer
+- the PR changes a cross-component contract without meaningful integration or contract coverage
+- the PR adds a long correlated parameter list when a cohesive validated concept is already visible
 - the PR duplicates an existing helper or puts logic in the wrong layer when there is a clear canonical home
 
 If those conditions are not met, leave explicit, actionable feedback and push for a cleaner decomposition.
